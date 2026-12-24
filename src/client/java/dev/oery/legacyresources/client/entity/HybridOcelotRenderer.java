@@ -1,9 +1,12 @@
 package dev.oery.legacyresources.client.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.oery.legacyresources.client.convert.LegacyOcelotModel;
+import dev.oery.legacyresources.client.convert.LegacyJarModels;
 import dev.oery.legacyresources.client.convert.LegacyPackResources;
+import java.util.Set;
+import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.animal.feline.AbstractFelineModel;
+import net.minecraft.client.model.animal.feline.AdultOcelotModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -17,15 +20,19 @@ import net.minecraft.world.entity.animal.feline.Ocelot;
 
 /** Uses the classic 64×32 ocelot sheet and its scaled adult geometry for legacy-pack cubs. */
 final class HybridOcelotRenderer extends MobRenderer<Ocelot, FelineRenderState, AbstractFelineModel<FelineRenderState>> {
-	private static final Identifier ADULT_TEXTURE = Identifier.withDefaultNamespace("textures/entity/cat/ocelot.png");
+	/** 1.8.9 drew cubs and kittens as the adult at half size, with the head at three quarters. */
+	static final BabyModelTransform CUB = new BabyModelTransform(true, 10, 4, Set.of("head"));
+	static final Identifier ADULT_TEXTURE = Identifier.withDefaultNamespace("textures/entity/cat/ocelot.png");
 	private static final Identifier BABY_TEXTURE = Identifier.withDefaultNamespace("textures/entity/cat/ocelot_baby.png");
 	private final ResourceManager resources;
 	private final OcelotRenderer modern;
 	private final AbstractFelineModel<FelineRenderState> adultModel;
+	private final AbstractFelineModel<FelineRenderState> babyModel;
 
 	HybridOcelotRenderer(EntityRendererProvider.Context context) {
-		super(context, new LegacyOcelotModel(LegacyOcelotModel.createBodyLayer().bakeRoot()), .4f);
+		super(context, new AdultOcelotModel(LegacyJarModels.feline().bakeRoot()), .4f);
 		adultModel = model;
+		babyModel = new AdultOcelotModel(LegacyJarModels.feline().apply(CUB).bakeRoot());
 		resources = context.getResourceManager();
 		modern = new OcelotRenderer(context);
 	}
@@ -37,7 +44,7 @@ final class HybridOcelotRenderer extends MobRenderer<Ocelot, FelineRenderState, 
 	@Override public void extractRenderState(Ocelot ocelot, FelineRenderState state, float partial) { super.extractRenderState(ocelot, state, partial); }
 	@Override public void submit(FelineRenderState state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
 		if (usesLegacy()) {
-			model = adultModel;
+			model = state.isBaby ? babyModel : adultModel;
 			super.submit(state, poses, collector, camera);
 		} else modern.submit(state, poses, collector, camera);
 	}
@@ -46,11 +53,4 @@ final class HybridOcelotRenderer extends MobRenderer<Ocelot, FelineRenderState, 
 		return resources.getResource(ADULT_TEXTURE).map(Resource::source).filter(LegacyPackResources.class::isInstance).isPresent();
 	}
 
-	@Override protected void scale(FelineRenderState state, PoseStack poses) {
-		if (state.isBaby && usesLegacy()) {
-			// The outer legacy cub body-group scale; the 1.5× head group is applied by
-			// LegacyOcelotModel.setupAnim once the modern pose reset has run.
-			LegacyEntityRenderPlan.applyOuter(LegacyEntityRenderPlan.Family.OCELOT, true, poses);
-		}
-	}
 }

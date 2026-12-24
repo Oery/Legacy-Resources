@@ -29,6 +29,8 @@ public final class EntityTextureMappings {
 		Map.entry("textures/entity/wolf/wolf_tame_baby.png", "textures/entity/wolf/wolf_tame.png"),
 		Map.entry("textures/entity/wolf/wolf_angry_baby.png", "textures/entity/wolf/wolf_angry.png"),
 		Map.entry("textures/entity/wolf/wolf_collar_baby.png", "textures/entity/wolf/wolf_collar.png"),
+		// Withheld, like the pig and puppies above, whenever the classic model for it is unavailable.
+		Map.entry("textures/entity/bat/bat.png", "textures/entity/bat.png"),
 		// The cat renderer selects the classic feline mesh before consuming these adult/baby aliases.
 		Map.entry("textures/entity/cat/cat_black.png", "textures/entity/cat/black.png"),
 		Map.entry("textures/entity/cat/cat_black_baby.png", "textures/entity/cat/black.png"),

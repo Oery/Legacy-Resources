@@ -2,8 +2,11 @@ package dev.oery.legacyresources.client.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.oery.legacyresources.client.convert.LegacyJarModels;
 import dev.oery.legacyresources.client.convert.LegacyPackResources;
+import java.util.stream.Stream;
 import net.minecraft.client.model.animal.feline.AbstractFelineModel;
+import net.minecraft.client.model.animal.feline.AdultCatModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.CatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -18,11 +21,19 @@ import net.minecraft.world.entity.animal.feline.Cat;
 
 /** Uses the verified 1.8.9 feline mesh for the three cat variants supplied by legacy packs. */
 final class HybridCatRenderer extends MobRenderer<Cat, CatRenderState, AbstractFelineModel<CatRenderState>> {
+	/** The coats 1.8.9 had, under their current names. */
+	static final Identifier[] LEGACY_TEXTURES = Stream.of("cat_black", "cat_red", "cat_siamese")
+		.flatMap(coat -> Stream.of(coat, coat + "_baby"))
+		.map(file -> Identifier.withDefaultNamespace("textures/entity/cat/" + file + ".png")).toArray(Identifier[]::new);
 	private final ResourceManager resources;
 	private final CatRenderer modern;
+	private final AbstractFelineModel<CatRenderState> adultModel;
+	private final AbstractFelineModel<CatRenderState> babyModel;
 
 	HybridCatRenderer(EntityRendererProvider.Context context) {
-		super(context, new LegacyCatModel(LegacyCatModel.createBodyLayer().bakeRoot()), .4f);
+		super(context, new AdultCatModel(LegacyJarModels.feline().apply(AdultCatModel.CAT_TRANSFORMER).bakeRoot()), .4f);
+		adultModel = model;
+		babyModel = new AdultCatModel(LegacyJarModels.feline().apply(HybridOcelotRenderer.CUB).apply(AdultCatModel.CAT_TRANSFORMER).bakeRoot());
 		resources = context.getResourceManager();
 		modern = new CatRenderer(context);
 	}
@@ -44,8 +55,10 @@ final class HybridCatRenderer extends MobRenderer<Cat, CatRenderState, AbstractF
 	}
 
 	@Override public void submit(CatRenderState state, PoseStack poses, SubmitNodeCollector collector, CameraRenderState camera) {
-		if (usesLegacy(state.texture)) super.submit(state, poses, collector, camera);
-		else modern.submit(state, poses, collector, camera);
+		if (usesLegacy(state.texture)) {
+			model = state.isBaby ? babyModel : adultModel;
+			super.submit(state, poses, collector, camera);
+		} else modern.submit(state, poses, collector, camera);
 	}
 
 	@Override protected void setupRotations(CatRenderState state, PoseStack poses, float bodyRot, float entityScale) {
@@ -58,9 +71,6 @@ final class HybridCatRenderer extends MobRenderer<Cat, CatRenderState, AbstractF
 		}
 	}
 
-	@Override protected void scale(CatRenderState state, PoseStack poses) {
-		if (state.isBaby) LegacyEntityRenderPlan.applyOuter(LegacyEntityRenderPlan.Family.CAT, true, poses);
-	}
 
 	private boolean usesLegacy(Identifier texture) {
 		return resources.getResource(texture).map(Resource::source).filter(LegacyPackResources.class::isInstance).isPresent();

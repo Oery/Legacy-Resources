@@ -65,17 +65,16 @@ that fails silently - an unannounced sprite renders as vanilla's art with nothin
       `keep_hue` is 0 for both sets, unlike netherite's 0.4: it costs nothing on the control either
       way, but at 0.1 a pack with blue-grey iron comes out pink and at 0.25 magenta. Copper is a colour
       you can name, so it keeps none of the pack's own — the call `Beds` makes, for the same reason.
-      Still to do: ingot, nugget, horse armour (its icon would work today; the worn
-      `entity/equipment/horse_body` layer needs the same translation extension netherite's entry
-      notes), spear and nautilus armour (no legacy relative to derive from).
+      The nugget is done too (`CopperNugget`). Not covered: spear and nautilus armour, which have no
+      legacy relative to derive from. The ingot and horse armour are listed under Open.
 - [x] Netherite Set: can be derived from Iron set
       — armour and tools done, derived from **diamond** rather than iron: vanilla's diamond and
       netherite art are the same silhouette twice, so the transform is a pure palette remap and comes
       out within 1-5% of vanilla's own texture on the control. `NetheriteArmor` covers the four item
       icons plus the worn `humanoid`/`humanoid_baby`/`humanoid_leggings` layers; `NetheriteTools`
       covers sword/pickaxe/axe/shovel/hoe. Both share `RampRecolor` with the copper sets.
-      Still to do: ingot, scrap, horse armour (needs the equipment translation extended to
-      `horse_body`), and the smithing template (no legacy equivalent to derive from).
+      Horse armour is done too (`NetheriteHorseArmor`). Not covered: the smithing template, which has
+      no legacy equivalent to derive from. The ingot and scrap are listed under Open.
 - [x] Suspicious Stew: derived from the pack's mushroom stew. Vanilla keeps the same bowl silhouette;
       its extra cue is new art with no legacy relative, so preserving the pack's own soup is preferable
       to placing a few foreign vanilla pixels on top of it.
@@ -288,11 +287,8 @@ that fails silently - an unannounced sprite renders as vanilla's art with nothin
       the atlas does not know.
       Checked the whole map for the same class of error afterwards — of 225 block entries and 106 item
       entries these were the only ones pointing at a 1.8.9 file that does not exist.
-      Still to do: the five other wood trapdoors (spruce, birch, jungle, acacia, dark oak) and the
-      modern wood doors (mangrove, cherry, bamboo, crimson, warped, pale oak) have no 1.8.9 counterpart
-      at all — 1.8.9 had exactly one wooden trapdoor. Pointing them all at the pack's single `trapdoor`
-      would make the inverse map ambiguous and give a birch trapdoor oak art, so it is a judgement call
-      rather than a fix; deriving them from the pack's own planks is the better answer.
+      The other wood trapdoors have no 1.8.9 counterpart, so `Trapdoors` derives them from the pack's
+      own planks. The modern wood doors have none either, and are listed under Open.
 - [x] Clouds — non-256px legacy sheets now decline to vanilla clouds. Modern turns every source pixel
       into fixed cloud geometry, so an HD sheet renders at the wrong world scale and no thresholding
       strategy preserved painterly packs; the compatible 256×256 sheets still pass through unchanged.
@@ -459,9 +455,9 @@ that fails silently - an unannounced sprite renders as vanilla's art with nothin
       twice over: the flattening moved the *name* to the layer block and the full block became
       `snow_block`, so the pack's `blockstates/snow.json` describes a different block from the one modern
       asks that file for, and honouring it would give snow layers a full cube even if the model resolved.
-      Blockstate and model *file* names are still not mapped through the flattening (only textures are),
-      which is why the pack's own `snow_layer.json` remains unreachable; that mapping is the larger job,
-      and refusing is the correct behaviour until it exists.
+      Blockstate and model *file* names are now mapped through the flattening by `ResourceNameMaps`, but
+      only for the names it lists. `snow_layer.json` is not among them, so it remains unreachable (see
+      Open).
       The metric that catches this is new, and neither previous one could see it: "every state is
       modelled" only validates a blockstate's selectors, and the sprite check only looked at models the
       pack ships. Collecting every model reference out of each announced blockstate and asking whether
@@ -492,10 +488,6 @@ that fails silently - an unannounced sprite renders as vanilla's art with nothin
       — dropped. 1.8.9 has no crossbow, and 26.2's item texture is `crossbow_standby` with no plain
       `crossbow.png`, so the entry pointed a name modern never asks for at a file no legacy pack has.
       Dead in both directions before and after: 0 packs of 70 serve or announce either name.
-- [ ] In-hand legacy block models: explicit legacy first-/third-person transforms need a measured
-      conversion to modern hand contexts. The attempted global Euler conversion was not visually
-      compatible and has been removed; models currently receive safe modern defaults while retaining
-      their legacy source transforms for the eventual measured conversion.
 - [x] doors have 3d model when held but not when placed (bd craft)
 - [x] Cauldron with snow inside uses the derived powder-snow sprite, so it retains the pack's snow
       grain rather than falling back to vanilla.
@@ -517,18 +509,12 @@ that fails silently - an unannounced sprite renders as vanilla's art with nothin
 - [x] Trapdoor derivations reuse the legacy wooden trapdoor's custom geometry when present, rebinding
       only its material slot to the requested derived wood texture.
 - [x] Beacons: transparent black legacy beam background is normalized to the pack's beam colour for the current opaque beam renderer.
-- [ ] Oak Signs: legacy-to-modern sign UV repacking is still visually incorrect.
-- [ ] Wooden Signs: derive only after the oak sign UV map is visually correct.
 - [x] Wither Rose: derives from the pack's rose/poppy art.
 - [x] Invisible Strings: legacy top-row string art is copied into the current tripwire model's sampled UV band; atlas verification confirms opaque pixels there in PureBDcraft.
 - [x] Knowledge Book: selectively recolours the pack's warm book cover green while retaining its neutral pages and outlines.
 - [x] Leather Horse Armor: recolours legacy iron plates onto a warm leather ramp for both icon and equipped classic-horse sheet.
 - [x] Netherite Horse Armor: recolours legacy diamond plates onto the netherite ramp for both icon and equipped classic-horse sheet.
 - [x] Dog Armor: its armour layer now uses the legacy wolf part hierarchy whenever a legacy wolf sheet is active.
-- [ ] Baby Ocelot: classic uniform scaling must keep the head attached to the body.
-- [x] Baby Dog: uses a scaled classic wolf layer and 64×32 sheet rather than the incompatible modern baby layer.
-- [ ] Baby Dog: still broken
-- [ ] Baby Horse Family: render in the ground with only the head being out
 - [x] Dragon Fireball: retains the pack's grey fire-charge core and selectively recolours orange flame pixels purple.
 - [x] (BDCRAFT) Enderman: the legacy right arm now uses the current model's symmetric shoulder pivot rather than intersecting the torso.
 - [x] Wide Steve and Alex: slim and wide player-skin paths now resolve the legacy Steve/Alex sheets in every stock arm-model context.
@@ -536,18 +522,66 @@ that fails silently - an unannounced sprite renders as vanilla's art with nothin
 - [x] Glowing Ink sac: derives from the pack's ink-sac art.
 - [x] Magma Cubes: legacy 64×32 UV layout is restored when a legacy sheet is active.
 - [x] Glowing Item frames: block and item textures derive from the pack's item-frame art.
-- [ ] Armor on baby zombies: model completely broken
 - [x] Copper trapdoors: derive from iron trapdoors on a copper ramp and retain vanilla's copper-specific model.
 - [x] Nether Gold ore: transplants the pack's gold veins onto its netherrack, declining when the legacy ore host cannot be identified safely.
 - [x] Brown Mooshroom: selectively recolours the red mooshroom's cap/coat pixels to brown while preserving its body and pack-specific shading.
-- [ ] 3D models for ascending/descending basic rail: slope wrappers no longer self-parent after conversion; vanilla slope geometry receives the pack's converted rail sprite. (still broken after last fix attempt)
-- [ ] Baby Ozelot head is not attached to the body
-- [ ] Sign UV mapping is very bad
 - [x] Eum3 Blue Revamp animated ores not working properly
-- [ ] Improve Minecraft 1.8.9 jar detection beyond the default launcher path, including custom
-      game directories and third-party launchers.
-- [ ] Warn the user when the optional Minecraft 1.8.9 jar is missing or unreadable and legacy
-      item-model fallback is therefore unavailable.
-- [ ] Beacon texture doesnt load (bdcraft)
-- [ ] Leather Horse Armor derivation should try to match the leather armor so that the shade match
-- [ ] Many items has incorrect item transform when held in offhand
+
+# Needs an in-game look
+
+A fix landed after each of these was reported, but nobody has confirmed it in game. Tick it if it looks
+right, or move it to Open if it does not.
+
+- [ ] Oak signs: UV repacking was visually incorrect (`f441ac6`).
+- [ ] Wooden signs and the sign editor: derived from the repacked oak sign (`951227d`, `e4fbb09`).
+- [ ] Beacon texture didn't load on BDcraft (`adad89a`).
+- [ ] Many items had an incorrect transform when held in the offhand (`72dc3d0`).
+- [ ] In-hand legacy block models: `LegacyItemTransformConverter` now converts the legacy first- and
+      third-person transforms as full renderer matrices (`afa6852`, `72dc3d0`), replacing the global
+      Euler conversion that was removed.
+- [ ] Leather horse armour: shade should match the leather armour (`e1e07fb`).
+
+# Open
+
+## Bugs
+
+- [x] Baby ocelot: the head was not attached to the body. Cubs and kittens are now shaped by the game's own
+      baby transform with 1.8.9's numbers. Checked in the client.
+- [x] Baby dog: pups of the newer coats (ashen, woods...) drew their own modern baby sheet on the classic
+      model. They now use their coat's adult sheet, as 1.8.9 pups did. Ashen and pale pups checked in the
+      client; not confirmed that this is the case originally reported.
+- [x] Baby horse family: rendered in the ground with only the head out. Foals now get their proportions
+      from the 1.8.9 jar's own draw code. Horse, mule and skeleton horse foals checked in the client.
+- [ ] Armour on baby zombies: model completely broken.
+- [ ] 3D models for ascending/descending basic rail: still broken after the last fix attempt, in which
+      slope wrappers stopped self-parenting and vanilla slope geometry received the pack's converted
+      rail sprite.
+
+## Minecraft 1.8.9 jar
+
+- [x] Detection: `LegacyClientJar` looks in the official launcher's default folder on Windows, macOS and
+      Linux, the current game directory and the Prism/MultiMC libraries folder, or at
+      `-Dlegacyresources.legacyJar=<path>`. Windows and macOS were only simulated on Linux.
+- [x] Cow and mooshroom: `LegacyJarModels` reads their shape from the jar. Checked in the 26.3 client with
+      a placeholder pack: both render correctly, and keep the current look without the jar.
+- [x] Horse, donkey, mule and undead horses: `LegacyJarHorse` runs the jar's own model and animation each
+      frame on a stand-in entity. Matches the jar's raw vertices in 1200 random poses, and checked standing
+      still in the 26.3 client. Not yet looked at in motion, ridden, or with a real pack; the zombie horse
+      was hidden by sunlight flames.
+- [x] Wolf, rabbit and bat run on the jar's own code like the horse (`LegacyJarRig`); pig, magma cube, cat
+      and ocelot take their shape from it. Enderman and chicken needed neither: the current model already
+      has the 1.8.9 shape. No ported entity model is left. Checked standing still in the 26.3 client with
+      and without the jar; not yet looked at in motion or with a real pack.
+- [x] Bat: legacy bat textures are now used, on the classic model. Without the jar the bat stays vanilla.
+- [x] Warn the player once per session, by toast, when a legacy pack is active and the jar is missing or
+      unusable (`LegacyJarWarning`). Without a legacy pack the jar is never looked for. English only.
+
+## Remaining work
+
+- [ ] Copper ingot and copper horse armour derivations.
+- [ ] Netherite ingot and netherite scrap derivations.
+- [ ] Modern wood doors (mangrove, cherry, bamboo, crimson, warped, pale oak): derive from the pack's own
+      planks.
+- [ ] Beds: the cloth mask bleeds slightly, and the derived side colour does not match the top closely
+      enough.
+- [ ] Map the legacy `snow_layer` blockstate to modern `snow`.

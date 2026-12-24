@@ -1,0 +1,6 @@
+{
+	"legacy-resources.jar.missing.title": "Minecraft 1.8.9 not found",
+	"legacy-resources.jar.missing.message": "Some mobs and items in your legacy pack keep their current look. Install 1.8.9 in your launcher and run it once, then restart this game.",
+	"legacy-resources.jar.unusable.title": "Minecraft 1.8.9 can't be used",
+	"legacy-resources.jar.unusable.message": "Its game file is modified or damaged, so some mobs in your legacy pack keep their current look. Reinstall 1.8.9, then restart this game."
+}

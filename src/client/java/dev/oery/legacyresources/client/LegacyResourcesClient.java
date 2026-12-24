@@ -8,6 +8,7 @@ public class LegacyResourcesClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		LegacyEntityRenderers.register();
+		LegacyJarWarning.register();
 		LegacyResources.LOGGER.info("Legacy pack conversion active (PackMixin installed)");
 	}
 }

@@ -443,6 +443,9 @@ public final class LegacyPackResources implements PackResources {
 		}
 
 		String path = location.getPath();
+		if (LegacyJarModels.withholds(path)) {
+			return null;
+		}
 		if (path.equals(REDSTONE_DUST_DOT_TEXTURE_PATH)) {
 			return resolveJson(location, () -> computeRedstoneDustDotTexture(location));
 		}

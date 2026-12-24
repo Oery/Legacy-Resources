@@ -1,6 +1,7 @@
 package dev.oery.legacyresources.client.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.oery.legacyresources.client.convert.LegacyJarModels;
 import dev.oery.legacyresources.client.convert.LegacyPackResources;
 import net.minecraft.client.model.animal.pig.PigModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,10 +24,11 @@ final class HybridPigRenderer extends MobRenderer<Pig, PigRenderState, PigModel>
 	private final PigModel adultModel;
 	private final PigModel babyModel;
 
+	/** Only for a legacy-sourced pig texture, which implies that the classic model is available. */
 	HybridPigRenderer(EntityRendererProvider.Context context) {
-		super(context, new PigModel(ClassicPigModel.createLayer(0).bakeRoot()), .7f);
+		super(context, new PigModel(LegacyJarModels.pig(0).bakeRoot()), .7f);
 		adultModel = model;
-		babyModel = new PigModel(ClassicPigModel.createBabyLayer(0).bakeRoot());
+		babyModel = new PigModel(LegacyJarModels.pig(0).apply(PigModel.BABY_TRANSFORMER).bakeRoot());
 		resources = context.getResourceManager();
 		modern = new PigRenderer(context);
 		addLayer(new ClassicPigSaddleLayer(this));

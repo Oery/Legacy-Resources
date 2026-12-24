@@ -17,9 +17,6 @@ import org.jspecify.annotations.Nullable;
 final class LegacyVanillaAssets {
 	private static final String MODEL_PREFIX = "assets/";
 	private static final String MODEL_MARKER = "/models/";
-	private static final Path DEFAULT_JAR = Path.of(
-		System.getProperty("user.home"), ".minecraft", "versions", "1.8.9", "1.8.9.jar"
-	);
 	private static final Object LOCK = new Object();
 
 	private static volatile boolean sourceOverridden;
@@ -52,7 +49,7 @@ final class LegacyVanillaAssets {
 		synchronized (LOCK) {
 			cached = models;
 			if (cached == null) {
-				cached = Collections.unmodifiableMap(sourceOverridden ? load(source) : load(DEFAULT_JAR));
+				cached = Collections.unmodifiableMap(sourceOverridden ? load(source) : load(LegacyClientJar.locate()));
 				models = cached;
 			}
 		}
@@ -74,7 +71,8 @@ final class LegacyVanillaAssets {
 		return loaded;
 	}
 
-	private static Map<Identifier, byte[]> load(Path jar) {
+	private static Map<Identifier, byte[]> load(@Nullable Path jar) {
+		if (jar == null) return Map.of();
 		Map<Identifier, byte[]> loaded = new LinkedHashMap<>();
 		try (ZipFile zip = new ZipFile(jar.toFile())) {
 			var entries = zip.entries();

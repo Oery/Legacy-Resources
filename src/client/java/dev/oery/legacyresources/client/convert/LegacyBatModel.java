@@ -1,28 +1,35 @@
 package dev.oery.legacyresources.client.convert;
 
-import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.BatRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 
-/**
- * Placeholder for the 1.8.9 bat.  The oracle-derived model was reverted because it was
- * built from reading legacy source instead of blackbox reverse engineering; until it is
- * redriven from the oracle traces alone this renders nothing.
- */
+/** 1.8.9's bat, run from the player's own jar, see {@link LegacyJarRig}. */
 public final class LegacyBatModel extends EntityModel<BatRenderState> {
-	public LegacyBatModel(ModelPart root) {
-		super(root, RenderTypes::entityCutoutCull);
+	private final LegacyJarRig rig;
+
+	private LegacyBatModel(LegacyJarRig rig) {
+		super(rig.root());
+		this.rig = rig;
 	}
 
-	public static ModelPart createRoot() {
-		return new ModelPart(List.of(), Map.of());
+	private static LegacyBatModel read(LegacyJar jar) throws ReflectiveOperationException {
+		return new LegacyBatModel(new LegacyJarRig(jar, LegacyJar.BAT, LegacyJar.BAT_ENTITY, Map.of()));
+	}
+
+	/** Whether the classic bat can be built; when it cannot, its texture is withheld too. */
+	public static boolean available() {
+		return LegacyJarModels.works("bat", jar -> read(jar).setupAnim(new BatRenderState()));
+	}
+
+	/** Only call when {@link #available()}. */
+	public static LegacyBatModel create() {
+		return LegacyJarModels.require("bat", LegacyBatModel::read);
 	}
 
 	@Override
 	public void setupAnim(BatRenderState state) {
-		super.setupAnim(state);
+		rig.set("n", state.isResting);
+		rig.pose(false, state.walkAnimationPos, state.walkAnimationSpeed, 0, state.ageInTicks, state.yRot, state.xRot);
 	}
 }

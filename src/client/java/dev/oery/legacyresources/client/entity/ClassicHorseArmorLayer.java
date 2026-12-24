@@ -17,7 +17,7 @@ import net.minecraft.world.item.component.DyedItemColor;
  * equipment renderer uses a distinct 64x64 model, so it cannot be reused for a classic coat.
  */
 final class ClassicHorseArmorLayer extends RenderLayer<HorseRenderState, ClassicHorseModel> {
-	private final ClassicHorseModel armorModel = new ClassicHorseModel(ClassicHorseModel.createLayer().bakeRoot(), false, false);
+	private final ClassicHorseModel armorModel = new ClassicHorseModel(false, false);
 
 	ClassicHorseArmorLayer(RenderLayerParent<HorseRenderState, ClassicHorseModel> parent) { super(parent); }
 

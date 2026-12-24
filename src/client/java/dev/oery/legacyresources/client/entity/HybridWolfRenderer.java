@@ -2,7 +2,6 @@ package dev.oery.legacyresources.client.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.oery.legacyresources.client.convert.LegacyPackResources;
-import dev.oery.legacyresources.client.convert.LegacyWolfAnimalModel;
 import dev.oery.legacyresources.client.convert.LegacyWolfModel;
 import net.minecraft.client.model.animal.wolf.WolfModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -30,10 +29,11 @@ final class HybridWolfRenderer extends AgeableMobRenderer<Wolf, WolfRenderState,
 	private final ResourceManager resources;
 	private final WolfRenderer modern;
 
+	/** Requires {@link LegacyWolfModel#available()}. */
 	HybridWolfRenderer(EntityRendererProvider.Context context) {
 		super(context,
-			new LegacyWolfAnimalModel(LegacyWolfModel.createBodyLayer().bakeRoot()),
-			new LegacyWolfAnimalModel(LegacyWolfModel.createBabyLayer().bakeRoot()),
+			LegacyWolfModel.create(),
+			LegacyWolfModel.create(),
 			0.5f);
 		addLayer(new WolfArmorLayer(this, context.getModelSet(), context.getEquipmentRenderer()));
 		addLayer(new WolfCollarLayer(this));
@@ -46,7 +46,10 @@ final class HybridWolfRenderer extends AgeableMobRenderer<Wolf, WolfRenderState,
 		if (wetShade == 1.0f) return -1;
 		return ARGB.colorFromFloat(1.0f, wetShade, wetShade, wetShade);
 	}
-	@Override public Identifier getTextureLocation(WolfRenderState state) { return state.texture; }
+	/** 1.8.9 scaled the adult sheet for pups. Pups of the newer coats must follow, or their own sheet lands on the wrong model. */
+	@Override public Identifier getTextureLocation(WolfRenderState state) {
+		return state.texture.withPath(path -> path.replace("_baby.png", ".png"));
+	}
 	@Override public WolfRenderState createRenderState() { return new WolfRenderState(); }
 	@Override public void extractRenderState(Wolf entity, WolfRenderState state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);

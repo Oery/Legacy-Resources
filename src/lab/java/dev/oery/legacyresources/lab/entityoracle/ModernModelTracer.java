@@ -1,9 +1,7 @@
 package dev.oery.legacyresources.lab.entityoracle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.oery.legacyresources.client.convert.LegacyOcelotModel;
 import dev.oery.legacyresources.client.entity.ClassicHorseModel;
-import dev.oery.legacyresources.client.entity.LegacyEntityPlanLabAccess;
 import dev.oery.legacyresources.client.entity.LegacyPilotModelLabAccess;
 import dev.oery.legacyresources.oracle.Scenario;
 import dev.oery.legacyresources.oracle.Trace;
@@ -31,16 +29,15 @@ final class ModernModelTracer {
 		Trace trace=new Trace();trace.minecraftVersion="26.3";trace.jarSha1="candidate";trace.scenarioId=s.id();
 		Model<?> model;LivingEntityRenderState state;int width=64,height=32;boolean pigSaddle=false;
 		String family=s.family();
-		if("ocelot".equals(family)||"cat".equals(family)){FelineRenderState f="cat".equals(family)?new net.minecraft.client.renderer.entity.state.CatRenderState():new FelineRenderState();common(s,f);String posture=s.string("posture");f.isCrouching="sneaking".equals(posture);f.isSprinting="sprinting".equals(posture);f.isSitting="sitting".equals(posture);state=f;model="cat".equals(family)?LegacyPilotModelLabAccess.cat():new LegacyOcelotModel(LegacyOcelotModel.createBodyLayer().bakeRoot());}
-		else if("wolf".equals(family)||"dog".equals(family)){WolfRenderState w=new WolfRenderState();common(s,w);w.isSitting="sitting".equals(s.string("posture"));w.isAngry=s.bool("angry");w.wetShade=s.bool("wet")?0.6f:1;w.shakeAnim=s.bool("shaking")?s.number("age")*.8f:0;w.headRollAngle=s.bool("interested")?.4f:0;w.tailAngle=s.number("tailAngle");state=w;model=LegacyPilotModelLabAccess.wolf(w.isBaby);}
+		if("ocelot".equals(family)||"cat".equals(family)){FelineRenderState f="cat".equals(family)?new net.minecraft.client.renderer.entity.state.CatRenderState():new FelineRenderState();common(s,f);String posture=s.string("posture");f.isCrouching="sneaking".equals(posture);f.isSprinting="sprinting".equals(posture);f.isSitting="sitting".equals(posture);state=f;model="cat".equals(family)?LegacyPilotModelLabAccess.cat(f.isBaby):LegacyPilotModelLabAccess.ocelot(f.isBaby);}
+		else if("wolf".equals(family)||"dog".equals(family)){WolfRenderState w=new WolfRenderState();common(s,w);w.isSitting="sitting".equals(s.string("posture"));w.isAngry=s.bool("angry");w.wetShade=s.bool("wet")?0.6f:1;w.shakeAnim=s.bool("shaking")?s.number("age")*.8f:0;w.headRollAngle=s.bool("interested")?.4f:0;w.tailAngle=s.number("tailAngle");state=w;model=LegacyPilotModelLabAccess.wolf();}
 		else if("chicken".equals(family)){ChickenRenderState c=new ChickenRenderState();common(s,c);c.flap=s.number("flap");c.flapSpeed=s.number("flapSpeed");state=c;model=LegacyPilotModelLabAccess.chicken(c.isBaby);}
 		else if("cow".equals(family)){CowRenderState c=new CowRenderState();common(s,c);state=c;model=LegacyPilotModelLabAccess.cow(c.isBaby);}
 		else if("pig".equals(family)){PigRenderState p=new PigRenderState();common(s,p);pigSaddle=s.bool("saddled");state=p;model=LegacyPilotModelLabAccess.pig(p.isBaby,0);}
-		else if("rabbit".equals(family)){RabbitRenderState r=new RabbitRenderState();common(s,r);r.jumpCompletion=s.number("jump");state=r;model=LegacyPilotModelLabAccess.rabbit(r.isBaby);}
+		else if("rabbit".equals(family)){RabbitRenderState r=new RabbitRenderState();common(s,r);r.jumpCompletion=s.number("jump");state=r;model=LegacyPilotModelLabAccess.rabbit();}
 		else if("bat".equals(family)){net.minecraft.client.renderer.entity.state.BatRenderState b=new net.minecraft.client.renderer.entity.state.BatRenderState();common(s,b);b.isResting=s.bool("resting");state=b;model=LegacyPilotModelLabAccess.bat();height=64;}
-		else {String type=s.string("type");boolean mule="donkey".equals(type)||"mule".equals(type);EquineRenderState e=mule?new DonkeyRenderState():new EquineRenderState();common(s,e);e.eatAnimation=s.number("eating");e.standAnimation=s.number("rearing");e.feedingAnimation=s.number("mouthOpen");boolean saddled=s.bool("saddled");e.saddle=saddled?nonEmptySaddle():ItemStack.EMPTY;e.isRidden=s.bool("ridden");e.animateTail=s.bool("tailMoving");if(e instanceof DonkeyRenderState d)d.hasChest=s.bool("chested");else s.bool("chested");state=e;model=new ClassicHorseModel(ClassicHorseModel.createLayer().bakeRoot(),mule,true);width=128;height=128;}
+		else {String type=s.string("type");boolean mule="donkey".equals(type)||"mule".equals(type);EquineRenderState e=mule?new DonkeyRenderState():new EquineRenderState();common(s,e);e.eatAnimation=s.number("eating");e.standAnimation=s.number("rearing");e.feedingAnimation=s.number("mouthOpen");boolean saddled=s.bool("saddled");e.saddle=saddled?nonEmptySaddle():ItemStack.EMPTY;e.isRidden=s.bool("ridden");e.animateTail=s.bool("tailMoving");if(e instanceof DonkeyRenderState d)d.hasChest=s.bool("chested");else s.bool("chested");state=e;model=new ClassicHorseModel(mule,true);width=128;height=128;}
 		setup(model,state);PoseStack poses=new PoseStack();
-		LegacyEntityPlanLabAccess.applyOuter(s.family(),s.bool("baby"),poses);
 		add(trace,"base",0,false,width,height,model.root(),poses);
 		if("wolf".equals(family)||"dog".equals(family))add(trace,"collar",1,false,width,height,model.root(),poses);
 		if(pigSaddle){Model<?> saddle=LegacyPilotModelLabAccess.pig(state.isBaby,.5f);setup(saddle,state);add(trace,"saddle",1,false,width,height,saddle.root(),poses);}

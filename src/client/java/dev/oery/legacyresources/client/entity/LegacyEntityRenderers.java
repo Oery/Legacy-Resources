@@ -1,12 +1,17 @@
 package dev.oery.legacyresources.client.entity;
 
 import dev.oery.legacyresources.client.convert.LegacyPackResources;
+import dev.oery.legacyresources.client.convert.LegacyWolfModel;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.renderer.entity.HorseRenderer;
 import net.minecraft.client.renderer.entity.DonkeyRenderer;
 import net.minecraft.client.renderer.entity.UndeadHorseRenderer;
 import net.minecraft.client.renderer.entity.SheepRenderer;
+import net.minecraft.client.renderer.entity.OcelotRenderer;
 import net.minecraft.client.renderer.entity.PigRenderer;
+import net.minecraft.client.renderer.entity.RabbitRenderer;
+import net.minecraft.client.renderer.entity.BatRenderer;
+import net.minecraft.client.renderer.entity.CatRenderer;
 import net.minecraft.client.renderer.entity.ChickenRenderer;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,9 +40,10 @@ public final class LegacyEntityRenderers {
 		EntityRendererRegistry.register(EntityTypes.PIG, LegacyEntityRenderers::pig);
 		EntityRendererRegistry.register(EntityTypes.CHICKEN, LegacyEntityRenderers::chicken);
 		EntityRendererRegistry.register(EntityTypes.WOLF, LegacyEntityRenderers::wolf);
-		EntityRendererRegistry.register(EntityTypes.CAT, HybridCatRenderer::new);
-		EntityRendererRegistry.register(EntityTypes.RABBIT, HybridRabbitRenderer::new);
-		EntityRendererRegistry.register(EntityTypes.OCELOT, HybridOcelotRenderer::new);
+		EntityRendererRegistry.register(EntityTypes.CAT, LegacyEntityRenderers::cat);
+		EntityRendererRegistry.register(EntityTypes.RABBIT, LegacyEntityRenderers::rabbit);
+		EntityRendererRegistry.register(EntityTypes.BAT, LegacyEntityRenderers::bat);
+		EntityRendererRegistry.register(EntityTypes.OCELOT, LegacyEntityRenderers::ocelot);
 	}
 
 	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.animal.equine.Horse, ?> horse(EntityRendererProvider.Context context) {
@@ -53,7 +59,19 @@ public final class LegacyEntityRenderers {
 		Identifier t=Identifier.withDefaultNamespace("textures/entity/chicken/chicken_temperate.png"); return usesLegacy(c.getResourceManager(),new Identifier[]{t}) ? new HybridChickenRenderer(c) : new ChickenRenderer(c);
 	}
 	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.animal.wolf.Wolf, ?> wolf(EntityRendererProvider.Context c) {
-		Identifier[] t={Identifier.withDefaultNamespace("textures/entity/wolf/wolf.png"),Identifier.withDefaultNamespace("textures/entity/wolf/wolf_tame.png"),Identifier.withDefaultNamespace("textures/entity/wolf/wolf_angry.png"),Identifier.withDefaultNamespace("textures/entity/wolf/wolf_collar.png")}; return usesLegacy(c.getResourceManager(),t) ? new HybridWolfRenderer(c) : new WolfRenderer(c);
+		Identifier[] t={Identifier.withDefaultNamespace("textures/entity/wolf/wolf.png"),Identifier.withDefaultNamespace("textures/entity/wolf/wolf_tame.png"),Identifier.withDefaultNamespace("textures/entity/wolf/wolf_angry.png"),Identifier.withDefaultNamespace("textures/entity/wolf/wolf_collar.png")}; return usesLegacy(c.getResourceManager(),t) && LegacyWolfModel.available() ? new HybridWolfRenderer(c) : new WolfRenderer(c);
+	}
+	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.animal.rabbit.Rabbit, ?> rabbit(EntityRendererProvider.Context c) {
+		return usesLegacy(c.getResourceManager(), HybridRabbitRenderer.LEGACY_TEXTURES) ? new HybridRabbitRenderer(c) : new RabbitRenderer(c);
+	}
+	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.animal.feline.Cat, ?> cat(EntityRendererProvider.Context c) {
+		return usesLegacy(c.getResourceManager(), HybridCatRenderer.LEGACY_TEXTURES) ? new HybridCatRenderer(c) : new CatRenderer(c);
+	}
+	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.animal.feline.Ocelot, ?> ocelot(EntityRendererProvider.Context c) {
+		return usesLegacy(c.getResourceManager(), new Identifier[]{HybridOcelotRenderer.ADULT_TEXTURE}) ? new HybridOcelotRenderer(c) : new OcelotRenderer(c);
+	}
+	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.ambient.Bat, ?> bat(EntityRendererProvider.Context c) {
+		return usesLegacy(c.getResourceManager(), new Identifier[]{ClassicBatRenderer.TEXTURE}) ? new ClassicBatRenderer(c) : new BatRenderer(c);
 	}
 	private static net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.animal.equine.Donkey, ?> donkey(EntityRendererProvider.Context c) {
 		Identifier t=id("donkey"); return usesLegacy(c.getResourceManager(),new Identifier[]{t}) ? new ClassicDonkeyRenderer<>(c,t) : new DonkeyRenderer<>(c,EquipmentClientInfo.LayerType.DONKEY_SADDLE,ModelLayers.DONKEY_SADDLE,DonkeyRenderer.Type.DONKEY,DonkeyRenderer.Type.DONKEY_BABY);
