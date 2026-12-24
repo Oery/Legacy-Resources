@@ -14,6 +14,12 @@ repositories {
 	// for more information about repositories.
 }
 
+// Minecraft 26.3 depends on Mojang's own LWJGL builds (3.4.3-mojang-*), which only Mojang hosts, but Loom
+// resolves org.lwjgl exclusively from this Maven Central entry. Point that entry at Mojang instead.
+repositories.all { repo ->
+	if (repo.name == 'MavenCentralLWJGL') repo.url = uri('https://libraries.minecraft.net/')
+}
+
 loom {
 	splitEnvironmentSourceSets()
 
@@ -308,6 +314,13 @@ processResources {
 
 	filesMatching("fabric.mod.json") {
 		expand "version": version
+	}
+}
+
+// Where the game and the lab find the official 1.8.9 jar when it is outside the usual launcher folders.
+tasks.withType(JavaExec).configureEach {
+	if (project.hasProperty('legacyresources.legacyJar')) {
+		systemProperty 'legacyresources.legacyJar', project.property('legacyresources.legacyJar')
 	}
 }
 
